@@ -561,6 +561,109 @@
         render();
       }
     })();
+  </script> <script type="module">
+    // ── 🔥 Firebase Auth ──────────────────────────────────────────────
+    // STEP 1: Replace the values below with your own Firebase project config.
+    // Get them from: Firebase Console → Project Settings → Your Apps → Web App
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+             createUserWithEmailAndPassword, signOut }
+      from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyCVx5L7NCvB8dHz-aqI-SRjuk2aDnGrrD0",
+  authDomain: "zentask-5903f.firebaseapp.com",
+  projectId: "zentask-5903f",
+  storageBucket: "zentask-5903f.firebasestorage.app",
+  messagingSenderId: "444929658996",
+  appId: "1:444929658996:web:90da45ab004cc6e66a0121",
+  measurementId: "G-FQB5LK9EZP"
+};
+    const app  = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    let currentTab = 'login';
+
+    // Tab switcher
+    window.switchTab = (tab) => {
+      currentTab = tab;
+      document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+      document.getElementById('tabSignup').classList.toggle('active', tab === 'signup');
+      document.getElementById('authSubmitBtn').textContent = tab === 'login' ? 'Log In' : 'Create Account';
+      document.getElementById('authError').textContent = '';
+    };
+
+    // Handle login / signup
+    window.handleAuth = async () => {
+      const email    = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const btn      = document.getElementById('authSubmitBtn');
+      const errEl    = document.getElementById('authError');
+      errEl.textContent = '';
+
+      if (!email || !password) { errEl.textContent = 'Please enter your email and password.'; return; }
+
+      btn.innerHTML = '<span class="auth-loader"></span>' + (currentTab === 'login' ? 'Logging in…' : 'Creating account…');
+      btn.disabled = true;
+
+      try {
+        if (currentTab === 'login') {
+          await signInWithEmailAndPassword(auth, email, password);
+        } else {
+          await createUserWithEmailAndPassword(auth, email, password);
+        }
+      } catch (err) {
+        const msgs = {
+          'auth/invalid-email':       'Invalid email address.',
+          'auth/user-not-found':      'No account found with this email.',
+          'auth/wrong-password':      'Incorrect password.',
+          'auth/email-already-in-use':'An account with this email already exists.',
+          'auth/weak-password':       'Password must be at least 6 characters.',
+          'auth/invalid-credential':  'Incorrect email or password.',
+        };
+        errEl.textContent = msgs[err.code] || err.message;
+        btn.innerHTML = currentTab === 'login' ? 'Log In' : 'Create Account';
+        btn.disabled = false;
+      }
+    };
+
+    // Allow Enter key to submit
+    ['authEmail','authPassword'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') window.handleAuth(); });
+    });
+
+    // Logout
+    window.handleLogout = async () => {
+      await signOut(auth);
+    };
+
+    // Auth state listener — shows/hides the overlay and app
+    onAuthStateChanged(auth, (user) => {
+      const overlay  = document.getElementById('authOverlay');
+      const userPill = document.getElementById('userPill');
+      const userEmail = document.getElementById('userEmail');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      if (user) {
+        overlay.style.display  = 'none';
+        userPill.style.display = 'flex';
+        logoutBtn.style.display = '';
+        userEmail.textContent  = user.email;
+      } else {
+        overlay.style.display  = 'flex';
+        userPill.style.display = 'none';
+        logoutBtn.style.display = 'none';
+        // Reset auth form
+        document.getElementById('authSubmitBtn').textContent = 'Log In';
+        document.getElementById('authSubmitBtn').disabled = false;
+        document.getElementById('authError').textContent = '';
+      }
+    });
   </script>
+
+</body>
+</html>
+
 </body>
 </html>
